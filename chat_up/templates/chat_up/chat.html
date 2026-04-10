@@ -1,0 +1,137 @@
+{% extends "chat_up/base.html" %}
+
+{% block title %}
+Chat with {% if other_profile.is_anonymous %}Anonymous{% else %}{{ other_user.username }}{% endif %} | Chat-Up
+{% endblock %}
+
+{% block content %}
+
+<!-- Chat Area Container -->
+
+<div class="flex flex-col h-full bg-white relative">
+
+<!-- Header -->
+<header class="h-20 flex items-center justify-between px-6 md:px-8 bg-white border-b border-slate-100 z-10 shrink-0">
+    <div class="flex items-center gap-4">
+        <!-- Back to Discovery (Mobile) -->
+        <a href="{% url 'home' %}" class="md:hidden p-2 -ml-2 text-slate-400 hover:text-blue-600 transition-colors">
+            <i data-lucide="chevron-left" class="w-6 h-6"></i>
+        </a>
+        
+        <!-- Avatar -->
+        <div class="w-12 h-12 rounded-2xl {{ other_profile.avatar_color }} flex items-center justify-center text-white font-bold shadow-lg shadow-slate-100 ring-4 ring-white">
+            {% if other_profile.is_anonymous %}?{% else %}{{ other_user.username|slice:":1"|upper }}{% endif %}
+        </div>
+        
+        <!-- Identity & Status -->
+        <div>
+            <h2 class="font-black text-slate-800 text-lg leading-tight">
+                {% if other_profile.is_anonymous %}
+                    Anonymous User
+                {% else %}
+                    {{ other_user.username }}
+                {% endif %}
+            </h2>
+            <div class="flex items-center gap-2">
+                {% if other_profile.is_online %}
+                    <span class="flex items-center gap-1.5 text-[11px] text-green-500 font-bold uppercase tracking-wider">
+                        <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span> Online
+                    </span>
+                {% else %}
+                    <span class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">
+                        Active {{ other_profile.last_seen|timesince }} ago
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex items-center gap-1 md:gap-3 text-slate-400">
+        <button class="p-3 hover:bg-slate-50 rounded-2xl transition-colors hover:text-blue-600 hidden sm:block">
+            <i data-lucide="phone" class="w-5 h-5"></i>
+        </button>
+        <button class="p-3 hover:bg-slate-50 rounded-2xl transition-colors hover:text-blue-600 hidden sm:block">
+            <i data-lucide="video" class="w-5 h-5"></i>
+        </button>
+        <button class="p-3 bg-slate-900 text-white rounded-2xl shadow-xl shadow-slate-200 hover:bg-slate-800 transition-all">
+            <i data-lucide="info" class="w-5 h-5"></i>
+        </button>
+    </div>
+</header>
+
+<!-- Conversation Flow -->
+<div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/50 no-scrollbar">
+    <!-- Match Intro -->
+    <div class="flex flex-col items-center py-10 text-center max-w-xs mx-auto">
+        <div class="w-20 h-20 rounded-[32px] {{ other_profile.avatar_color }} flex items-center justify-center text-white text-3xl font-bold shadow-2xl mb-4 ring-8 ring-white/50">
+            {% if other_profile.is_anonymous %}?{% else %}{{ other_user.username|slice:":1"|upper }}{% endif %}
+        </div>
+        <h3 class="text-xl font-black text-slate-900 tracking-tight">Vibe Connected</h3>
+        <p class="text-xs text-slate-500 mt-2 font-medium leading-relaxed">
+            You're chatting with {% if other_profile.is_anonymous %}someone{% else %}{{ other_user.username }}{% endif %} from 
+            <span class="text-blue-600 font-bold">{{ other_profile.location_area|default:"the community" }}</span>.
+        </p>
+    </div>
+
+    <!-- Messages -->
+    {% for message in messages %}
+        <div class="flex {% if message.sender == user %}justify-end{% else %}justify-start{% endif %}">
+            <div class="flex flex-col {% if message.sender == user %}items-end{% else %}items-start{% endif %} max-w-[85%] md:max-w-[70%]">
+                <div class="px-5 py-3 rounded-3xl text-sm shadow-sm font-medium leading-relaxed 
+                    {% if message.sender == user %}
+                        bg-blue-600 text-white rounded-br-none
+                    {% else %}
+                        bg-white text-slate-800 border border-slate-200 rounded-bl-none
+                    {% endif %}">
+                    {{ message.text }}
+                </div>
+                <span class="text-[10px] mt-1.5 font-bold tracking-tighter text-slate-400 px-2">
+                    {{ message.timestamp|date:"H:i" }}
+                </span>
+            </div>
+        </div>
+    {% empty %}
+        <div class="h-full flex flex-col items-center justify-center text-center opacity-40 py-20">
+            <i data-lucide="sparkles" class="w-12 h-12 text-blue-600 mb-4"></i>
+            <p class="text-sm font-bold text-slate-800">No messages yet.</p>
+            <p class="text-xs max-w-[180px] mt-1">Break the ice! Start the pickup chat below.</p>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Message Input Bar -->
+<footer class="p-6 bg-white border-t border-slate-100 shrink-0">
+    <form method="post" class="max-w-4xl mx-auto flex items-center gap-3">
+        {% csrf_token %}
+        <div class="flex-1 relative">
+            {{ form.text }}
+            <!-- Overwrite form styling if needed, but we used class in forms.py -->
+            <button type="button" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-blue-500 transition-colors">
+                <i data-lucide="smile" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <button type="submit" class="w-14 h-14 bg-blue-600 text-white rounded-2xl flex items-center justify-center hover:bg-blue-700 hover:-translate-y-0.5 active:translate-y-0 transition-all shadow-xl shadow-blue-100">
+            <i data-lucide="send" class="w-6 h-6 fill-current"></i>
+        </button>
+    </form>
+</footer>
+
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+// Auto-scroll to bottom on load
+const chatContainer = document.getElementById('chat-messages');
+chatContainer.scrollTop = chatContainer.scrollHeight;
+
+// Optional: Refresh icons if dynamic content is added
+lucide.createIcons();
+
+
+</script>
+
+{% endblock %}

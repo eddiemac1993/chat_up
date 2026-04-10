@@ -1,0 +1,138 @@
+{% extends "chat_up/base.html" %}
+
+{% block title %}Discovery | Chat-Up{% endblock %}
+
+{% block content %}
+
+<div class="flex flex-col h-full bg-slate-50">
+
+<!-- Top Search & Filter Header -->
+<header class="bg-white border-b border-slate-200 p-6 md:px-8 shrink-0 z-10">
+    <div class="max-w-4xl mx-auto space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-black text-slate-900 tracking-tight">Discovery</h1>
+                <p class="text-xs text-slate-500 font-medium">Find your next vibe connection.</p>
+            </div>
+            
+            <!-- Tab Switching -->
+            <div class="flex bg-slate-100 p-1 rounded-2xl w-full md:w-auto">
+                <a href="?tab=discovery" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-all {% if active_tab == 'discovery' %}bg-white text-blue-600 shadow-sm{% else %}text-slate-500 hover:text-slate-700{% endif %}">
+                    <i data-lucide="users" class="w-4 h-4"></i> Global
+                </a>
+                <a href="?tab=nearby" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-all {% if active_tab == 'nearby' %}bg-white text-blue-600 shadow-sm{% else %}text-slate-500 hover:text-slate-700{% endif %}">
+                    <i data-lucide="map-pin" class="w-4 h-4"></i> Nearby
+                </a>
+                <a href="?tab=interests" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition-all {% if active_tab == 'interests' %}bg-white text-blue-600 shadow-sm{% else %}text-slate-500 hover:text-slate-700{% endif %}">
+                    <i data-lucide="heart" class="w-4 h-4"></i> Matches
+                </a>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <form method="get" class="relative group">
+            <input type="hidden" name="tab" value="{{ active_tab }}">
+            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors w-5 h-5"></i>
+            <input 
+                type="text" 
+                name="q" 
+                placeholder="Search vibes, topics, or areas..." 
+                value="{{ search_query }}"
+                class="w-full pl-12 pr-4 py-3.5 bg-slate-100 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl text-sm font-medium transition-all outline-none"
+            >
+        </form>
+    </div>
+</header>
+
+<!-- Scrollable Discovery Feed -->
+<div class="flex-1 overflow-y-auto p-6 md:p-8 no-scrollbar">
+    <div class="max-w-4xl mx-auto">
+        
+        {% if active_tab == 'nearby' %}
+            <div class="mb-6 flex items-center gap-2 text-indigo-600">
+                <i data-lucide="map-pin" class="w-4 h-4"></i>
+                <span class="text-xs font-black uppercase tracking-widest">Showing people in {{ my_profile.location_area|default:"your area" }}</span>
+            </div>
+        {% elif active_tab == 'interests' %}
+            <div class="mb-6 flex items-center gap-2 text-pink-600">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span class="text-xs font-black uppercase tracking-widest">People sharing your interests</span>
+            </div>
+        {% endif %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for profile in profiles %}
+                <div class="bg-white rounded-[2rem] p-6 border border-slate-100 shadow-sm hover:shadow-md transition-all group relative overflow-hidden">
+                    
+                    <!-- Top Row: Avatar and Identity -->
+                    <div class="flex items-start gap-4 mb-4">
+                        <div class="relative shrink-0">
+                            <div class="w-16 h-16 rounded-3xl {{ profile.avatar_color }} flex items-center justify-center text-white text-2xl font-bold shadow-lg ring-4 ring-white">
+                                {% if profile.is_anonymous %}?{% else %}{{ profile.user.username|slice:":1"|upper }}{% endif %}
+                            </div>
+                            {% if profile.is_online %}
+                                <div class="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 border-4 border-white rounded-full"></div>
+                            {% endif %}
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-black text-slate-900 truncate pr-2">
+                                    {% if profile.is_anonymous %}
+                                        Anonymous User
+                                    {% else %}
+                                        {{ profile.user.username }}
+                                    {% endif %}
+                                </h3>
+                                {% if active_tab == 'interests' and profile.shared_interests_count %}
+                                    <span class="shrink-0 bg-green-100 text-green-700 text-[10px] font-black px-2 py-1 rounded-lg uppercase">
+                                        {{ profile.shared_interests_count }} Match{{ profile.shared_interests_count|pluralize:"es" }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                            
+                            <p class="text-[11px] font-bold text-blue-600 mt-1 flex items-center gap-1 uppercase tracking-tighter">
+                                <i data-lucide="zap" class="w-3 h-3 fill-current"></i> {{ profile.topic|default:"Just Chatting" }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Vibe & Location -->
+                    <div class="space-y-3 mb-6">
+                        <div class="bg-slate-50 p-3 rounded-2xl italic text-xs text-slate-600 font-medium border border-slate-100">
+                            "{{ profile.vibe|default:"No vibe set yet..." }}"
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-2 items-center">
+                            <span class="flex items-center gap-1 text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-1 rounded-lg">
+                                <i data-lucide="map-pin" class="w-3 h-3"></i> {{ profile.location_area|default:"Global" }}
+                            </span>
+                            {% for tag in profile.interests.all|slice:":3" %}
+                                <span class="text-[9px] font-black uppercase tracking-wider text-slate-400 border border-slate-100 px-2 py-1 rounded-lg">
+                                    #{{ tag.name }}
+                                </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- CTA -->
+                    <a href="{% url 'chat' profile.user.username %}" class="w-full flex items-center justify-center gap-2 py-3 bg-slate-900 text-white rounded-2xl font-bold text-sm hover:bg-blue-600 transition-all shadow-lg shadow-slate-100 hover:shadow-blue-100">
+                        <i data-lucide="message-square" class="w-4 h-4"></i> Open Chat
+                    </a>
+                </div>
+            {% empty %}
+                <div class="col-span-full py-20 text-center">
+                    <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-sm border border-slate-100 mx-auto mb-4">
+                        <i data-lucide="ghost" class="w-10 h-10 text-slate-200"></i>
+                    </div>
+                    <h3 class="font-black text-slate-900 text-lg">Nobody here yet</h3>
+                    <p class="text-sm text-slate-400 max-w-xs mx-auto mt-1">Try switching tabs or searching for something else!</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+
+</div>
+{% endblock %}

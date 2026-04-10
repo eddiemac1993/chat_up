@@ -1,0 +1,120 @@
+{% extends "chat_up/base.html" %}
+
+{% block title %}Edit Your Vibe | Chat-Up{% endblock %}
+
+{% block content %}
+
+<div class="flex-1 overflow-y-auto bg-slate-50/50 p-6 md:p-12 no-scrollbar">
+<div class="max-w-2xl mx-auto">
+
+    <!-- Header Section -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 tracking-tight">Profile Settings</h1>
+            <p class="text-slate-500 font-medium mt-1">Customize how others see you in the pickup feed.</p>
+        </div>
+        <div class="hidden md:block">
+            <div class="w-16 h-16 rounded-[2rem] {{ user.profile.avatar_color }} flex items-center justify-center text-white text-2xl font-bold shadow-xl shadow-blue-100 ring-4 ring-white">
+                {{ user.username|slice:":1"|upper }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Form -->
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+        
+        <!-- Discovery Card -->
+        <div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="p-2 bg-blue-50 text-blue-600 rounded-xl">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <h2 class="font-bold text-slate-800">Identity & Vibe</h2>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Current Vibe</label>
+                    {{ form.vibe }}
+                    <p class="text-[10px] text-slate-400 mt-1 ml-1 font-medium">What's your mood right now?</p>
+                </div>
+                <div>
+                    <label class="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Pickup Topic</label>
+                    {{ form.topic }}
+                    <p class="text-[10px] text-slate-400 mt-1 ml-1 font-medium">The main thing you want to talk about.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Location & Interests -->
+        <div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
+                    <i data-lucide="map-pin" class="w-5 h-5"></i>
+                </div>
+                <h2 class="font-bold text-slate-800">Proximity & Tags</h2>
+            </div>
+            
+            <div class="space-y-6">
+                <div>
+                    <label class="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Your Pickup Area</label>
+                    {{ form.location_area }}
+                </div>
+                
+                <div>
+                    <label class="text-xs font-black text-slate-400 uppercase tracking-widest ml-1 block mb-3">Interest Tags</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        {% for checkbox in form.interests %}
+                            <label class="flex items-center gap-3 p-3 rounded-2xl border border-slate-100 bg-slate-50 cursor-pointer hover:bg-blue-50 hover:border-blue-200 transition-all group">
+                                {{ checkbox.tag }}
+                                <span class="text-xs font-bold text-slate-600 group-hover:text-blue-600">{{ checkbox.choice_label }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appearance & Privacy -->
+        <div class="grid md:grid-cols-2 gap-6">
+            <!-- Color Card -->
+            <div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="p-2 bg-purple-50 text-purple-600 rounded-xl">
+                        <i data-lucide="palette" class="w-5 h-5"></i>
+                    </div>
+                    <h2 class="font-bold text-slate-800">Avatar Color</h2>
+                </div>
+                {{ form.avatar_color }}
+            </div>
+
+            <!-- Privacy Card -->
+            <div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 p-8 flex flex-col justify-center">
+                <label class="flex items-center gap-4 cursor-pointer group">
+                    <div class="relative">
+                        {{ form.is_anonymous }}
+                    </div>
+                    <div>
+                        <p class="font-bold text-slate-800 group-hover:text-blue-600 transition-colors">Anonymous Mode</p>
+                        <p class="text-[10px] text-slate-400 font-medium">Hide your real name from the community.</p>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-4 pt-4">
+            <button type="submit" class="flex-1 bg-blue-600 text-white font-black py-4 rounded-3xl shadow-xl shadow-blue-100 hover:bg-blue-700 hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
+                <i data-lucide="save" class="w-5 h-5"></i> Save Profile
+            </button>
+            <a href="{% url 'home' %}" class="px-8 bg-white text-slate-500 font-bold py-4 rounded-3xl border border-slate-200 hover:bg-slate-50 transition-all">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+
+</div>
+{% endblock %}

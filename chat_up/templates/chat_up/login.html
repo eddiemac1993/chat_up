@@ -1,0 +1,62 @@
+{% extends "chat_up/base.html" %}
+
+{% block title %}Login | Chat-Up{% endblock %}
+
+{% block auth_content %}
+
+<div class="space-y-6">
+<!-- Header -->
+<div class="text-left">
+<h2 class="text-2xl font-black text-slate-900 tracking-tight">Welcome Back</h2>
+<p class="text-sm text-slate-500 font-medium mt-1">Log in to see who's vibing nearby.</p>
+</div>
+
+<!-- Form -->
+<form method="post" class="space-y-4">
+    {% csrf_token %}
+    
+    <div class="auth-form-container">
+        {% for field in form %}
+            <div class="mb-4">
+                <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">
+                    {{ field.label }}
+                </label>
+                {{ field }}
+                {% if field.errors %}
+                    {% for error in field.errors %}
+                        <p class="text-red-500 text-[10px] font-bold mt-1 ml-1">{{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <button type="submit" class="w-full bg-blue-600 text-white font-black py-4 rounded-2xl shadow-xl shadow-blue-100 hover:bg-blue-700 hover:-translate-y-1 transition-all flex items-center justify-center gap-2 mt-2">
+        <i data-lucide="log-in" class="w-5 h-5"></i> Login to Chat-Up
+    </button>
+</form>
+
+<!-- Footer Links -->
+<div class="pt-6 border-t border-slate-100 text-center">
+    <p class="text-sm text-slate-500 font-medium">
+        New to the community? 
+        <a href="{% url 'signup' %}" class="text-blue-600 font-bold hover:underline ml-1">Join now</a>
+    </p>
+</div>
+
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+// Style the default Django form inputs to match our theme
+document.querySelectorAll('input').forEach(input => {
+if (input.type !== 'checkbox') {
+input.className = "w-full pl-4 pr-4 py-3 bg-slate-50 border-2 border-slate-100 focus:border-blue-500 focus:bg-white rounded-xl text-sm font-medium transition-all outline-none";
+}
+});
+</script>
+
+{% endblock %}
